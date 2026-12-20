@@ -3,7 +3,8 @@
 A free, friendly game that teaches everyday life skills, one short lesson at a time.
 
 - `index.html`: the landing page
-- `app/`: the game (works offline once loaded, and can be added to an iPhone Home Screen)
+- `app/`: the game (can be added to an iPhone Home Screen)
+- `sw.js`: offline support, so the game opens with no internet after the first visit
 - `api/lesson.js`: the "Learn anything" lesson builder (a Vercel Function)
 
 ## Hosting on Vercel
