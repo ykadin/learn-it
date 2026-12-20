@@ -6386,10 +6386,10 @@ function darken(hex,f){f=f==null?0.22:f;const h=hex.replace("#","");const n=pars
   return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
 
 /* ---------- state ---------- */
-const FRESH=()=>({name:"Salma <3",char:{skin:2,head:"hair",hairStyle:"long",hairColor:0,hijabStyle:"wrap",hijabColor:2,outfit:"tee",outfitColor:0,glasses:false,theme:null,acc:"none"},progress:{},custom:[],missed:[],badges:{},stats:{bestStreak:0,perfect:0,fixed:0,made:0},settings:{sound:true,haptics:true}});
+const FRESH=()=>({name:"Friend",char:{skin:2,head:"hair",hairStyle:"long",hairColor:0,hijabStyle:"wrap",hijabColor:2,outfit:"tee",outfitColor:0,glasses:false,theme:null,acc:"none"},progress:{},custom:[],missed:[],badges:{},stats:{bestStreak:0,perfect:0,fixed:0,made:0},settings:{sound:true,haptics:true}});
 let state=FRESH();
 function save(){try{localStorage.setItem("howto.save",JSON.stringify(state));}catch(e){}}
-function load(){try{const s=localStorage.getItem("howto.save");if(!s)return null;const o=JSON.parse(s);o.char=Object.assign(FRESH().char,o.char||{});o.progress=o.progress||{};o.custom=Array.isArray(o.custom)?o.custom:[];o.missed=Array.isArray(o.missed)?o.missed:[];o.badges=(o.badges&&typeof o.badges==="object")?o.badges:{};o.stats=Object.assign({bestStreak:0,perfect:0,fixed:0,made:0},o.stats||{});o.stats.made=Math.max(o.stats.made,o.custom.length);o.settings=Object.assign({sound:true,haptics:true},o.settings||{});o.lessonV=(o.lessonV&&typeof o.lessonV==="object")?o.lessonV:{};LESSONS.forEach(l=>{if(l.v&&(o.lessonV[l.id]||1)<l.v){o.missed=o.missed.filter(k=>String(k).split("|")[0]!==l.id);o.lessonV[l.id]=l.v;}});if(!o.name||!o.name.trim())o.name="Salma <3";return o;}catch(e){return null;}}
+function load(){try{const s=localStorage.getItem("howto.save");if(!s)return null;const o=JSON.parse(s);o.char=Object.assign(FRESH().char,o.char||{});o.progress=o.progress||{};o.custom=Array.isArray(o.custom)?o.custom:[];o.missed=Array.isArray(o.missed)?o.missed:[];o.badges=(o.badges&&typeof o.badges==="object")?o.badges:{};o.stats=Object.assign({bestStreak:0,perfect:0,fixed:0,made:0},o.stats||{});o.stats.made=Math.max(o.stats.made,o.custom.length);o.settings=Object.assign({sound:true,haptics:true},o.settings||{});o.lessonV=(o.lessonV&&typeof o.lessonV==="object")?o.lessonV:{};LESSONS.forEach(l=>{if(l.v&&(o.lessonV[l.id]||1)<l.v){o.missed=o.missed.filter(k=>String(k).split("|")[0]!==l.id);o.lessonV[l.id]=l.v;}});if(!o.name||!o.name.trim())o.name="Friend";return o;}catch(e){return null;}}
 
 /* lesson lookup across built-in + custom */
 function allLessons(){return LESSONS.concat(state.custom||[]);}
@@ -6405,10 +6405,15 @@ async function getSampler(){
   if(!sampler&&LEARN_API)sampler=workerSampler();
   return sampler;
 }
-/* Off Claude (for example on GitHub Pages): build lessons through your own
-   Worker, set in config.js. The Worker writes the prompt from the topic. */
+/* Off Claude (for example on Vercel): build lessons through the site's own
+   lesson builder, set in config.js. It writes the prompt from the topic.
+   The tile appears only once the builder says it has a key. */
 const LEARN_API=String(((window.LEARN_IT_CONFIG||{}).learnApi)||"").trim();
-function canBuildLessons(){return !!(LEARN_API||(window.claude&&typeof window.claude.use==="function"));}
+let learnReady=false;
+function canBuildLessons(){return !!((window.claude&&typeof window.claude.use==="function")||(LEARN_API&&learnReady));}
+if(LEARN_API){fetch(LEARN_API,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(o=>{
+  if(o&&o.ready){learnReady=true;const add=document.getElementById("add-tile");if(add)add.hidden=false;}
+}).catch(()=>{});}
 function workerSampler(){
   const fail=code=>{const e=new Error(code);e.code=code;return e;};
   return {lesson:async(topic,opts)=>{
@@ -6964,7 +6969,7 @@ function renderMap(){
     if(e.target.closest("[data-del]")){e.stopPropagation();deleteCustom(e.target.closest("[data-del]").dataset.del);return;}
     openLesson(b.dataset.lesson);
   });
-  const add=el("add-tile");if(add){add.onclick=()=>renderLearn();if(!canBuildLessons())add.hidden=true;}
+  const add=el("add-tile");if(add){add.onclick=()=>renderLearn();add.hidden=!canBuildLessons();}
   show("map");
 }
 function deleteCustom(id){

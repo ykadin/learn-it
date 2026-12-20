@@ -1,21 +1,31 @@
 # Learn It!
 
-Quick lessons for the real-life skills nobody taught you.
+A free, friendly game that teaches everyday life skills, one short lesson at a time.
 
 - `index.html`: the landing page
-- `app/`: the game, plus its icons and home-screen settings
-- `app/config.js`: the one setting to edit (the "Learn anything" Worker address)
-- `worker/`: the optional lesson builder for "Learn anything"
+- `app/`: the game (works offline once loaded, and can be added to an iPhone Home Screen)
+- `api/lesson.js`: the "Learn anything" lesson builder (a Vercel Function)
 
-## Put it online with GitHub Pages
+## Hosting on Vercel
 
-1. Push this folder to the `main` branch of a public GitHub repo.
-2. In the repo, open **Settings > Pages**.
-3. Under "Build and deployment," set Source to **Deploy from a branch**, pick `main` and `/ (root)`, then click **Save**.
-4. After about a minute, the site is live at `https://<your-username>.github.io/<repo-name>/`.
+The site is a plain static site plus one function. There is no build step.
 
-The 12 built-in lessons work with nothing else to set up.
+1. Deploy this folder to Vercel. Leave Framework set to "Other".
+2. The 12 built-in lessons work right away.
 
-## Turn on "Learn anything" (optional)
+## Turning on "Learn anything"
 
-The "Learn anything" tile stays hidden until you finish these steps. They need an Anthropic API key, and each lesson built costs a small amount on your Anthropic account. Follow `worker/README.md`, then put your Worker's address in `app/config.js`.
+"Learn anything" stays hidden until the lesson builder has a key.
+
+1. Get an API key from the Claude Console.
+2. In Vercel, open the project, then Settings, then Environment Variables.
+3. Add `ANTHROPIC_API_KEY` with your key, for Production.
+4. Redeploy. The "Learn anything" card, section and tile appear on their own.
+
+Optional: add `HOURLY_LIMIT` to change how many lessons one visitor can build per hour (default 10).
+
+Set a monthly spend limit in the Claude Console too. Each lesson uses Claude Haiku 5.5 and costs well under a cent.
+
+To turn "Learn anything" off for good, set `learnApi` to `""` in `app/config.js`.
+
+The key lives only in Vercel. It is never sent to the browser.

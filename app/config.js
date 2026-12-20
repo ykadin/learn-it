@@ -1,9 +1,9 @@
 // Learn It! settings
 //
-// learnApi: the web address of your lesson-builder Worker (see worker/README.md).
-// Leave it empty ("") and the game hides the "Learn anything" tile, and the
-// landing page hides the parts that talk about it. The 12 built-in lessons
-// work either way.
+// learnApi: where the "Learn anything" lesson builder lives. On Vercel it is
+// this project's own function, so leave it as "/api/lesson".
+// The tile only appears once ANTHROPIC_API_KEY is set in Vercel.
+// Set it to "" to turn "Learn anything" off completely.
 window.LEARN_IT_CONFIG = {
-  learnApi: ""
+  learnApi: "/api/lesson"
 };

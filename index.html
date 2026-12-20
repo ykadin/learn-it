@@ -271,9 +271,17 @@ footer h2{font-size:clamp(1.8rem,5vw,2.6rem);font-weight:600;margin-bottom:22px}
 
   /* Show or hide the "Learn anything" parts, based on app/config.js */
   var cfg = window.LEARN_IT_CONFIG || {};
-  var learnOn = !!(cfg.learnApi && String(cfg.learnApi).trim());
-  document.querySelectorAll("[data-learn-only]").forEach(function(n){ n.hidden = !learnOn; });
-  document.querySelectorAll("[data-learn-off]").forEach(function(n){ n.hidden = learnOn; });
+  var api = String(cfg.learnApi || "").trim();
+  function setLearn(on){
+    document.querySelectorAll("[data-learn-only]").forEach(function(n){ n.hidden = !on; });
+    document.querySelectorAll("[data-learn-off]").forEach(function(n){ n.hidden = on; });
+  }
+  setLearn(false);
+  // Show "Learn anything" only once the lesson builder says it has a key.
+  if (api) fetch(api, { cache: "no-store" })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(o){ if (o && o.ready) setLearn(true); })
+    .catch(function(){});
 
   /* Flowers: scattered sizes, speeds, and start points */
   var colors = ["#EC5B9E","#F48FB1","#F5B301","#C77DD8","#F77FA8"];
